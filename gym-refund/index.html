@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="결제 금액과 이용 기간으로 헬스장 예상 환불액을 바로 계산해 보세요. 공정거래위원회 소비자분쟁해결기준(체력단련장업) 반영.">
+<meta name="description" content="결제 금액과 이용 기간으로 헬스장 예상 환불액을 바로 계산해 보세요. 공정거래위원회 소비자분쟁해결기준(체력단련장업)·체육시설법 시행령 별표 3의2 반영.">
+<meta name="lawpin-category" content="돈·환불">
 <title>헬스장 환불액 계산기</title>
 <style>
   :root {
@@ -242,8 +243,8 @@
       <div class="check-row"><span class="num">3</span><span>계속 거부하면 <b>1372 소비자상담</b> 접수 후 문자·내용증명으로 해지 의사를 남기세요.</span></div>
     </div>
     <div class="note">
-      <b>기준 출처</b>: 공정거래위원회 소비자분쟁해결기준(체력단련장업) · <b>기준일</b>: 2026-12-26 확인 기준<br>
-      이 계산은 일반적인 참고치이며, 1일 단가 산정 방식(정가 기준 vs 할인가 기준)·사은품·PT 별도 계약 여부에 따라 실제 금액과 다를 수 있습니다.
+      <b>기준 출처</b>: 공정거래위원회 소비자분쟁해결기준(체력단련장업) · 체육시설의 설치·이용에 관한 법률 시행령 별표 3의2 · <b>기준일</b>: 2026-12-26 확인 기준<br>
+      업체 귀책(폐업·휴업 등)은 결제 금액의 10%를 가산(개시 전: 결제 금액+10%, 개시 후: 결제 금액-이용한 만큼+10%)하고, 회원 사정 해지는 10%를 공제합니다. 1일 단가 산정 방식(정가 기준 vs 할인가 기준)·사은품·PT 별도 계약 여부에 따라 실제 금액과 다를 수 있습니다.
     </div>
   </div>
 
@@ -277,16 +278,19 @@
     const used = isAfter ? Math.min(days, Math.max(0, Number(usedEl.value) || 0)) : 0;
     const daily = total / days;
     const usedCut = Math.round(daily * used);
-    const fee = state.reason === 'user' ? Math.round(total * 0.1) : 0;
-    const refund = Math.max(0, total - usedCut - fee);
+    const fee = Math.round(total * 0.1);
+    const isBiz = state.reason === 'biz';
+    const refund = isBiz
+      ? Math.max(0, total - usedCut + fee)
+      : Math.max(0, total - usedCut - fee);
 
-    $('resLabel').textContent = state.reason === 'biz' ? '업체 귀책 시 예상 환불액' : '예상 돌려받을 금액';
+    $('resLabel').textContent = isBiz ? '업체 귀책 시 예상 환불액 (배상 +10% 포함)' : '예상 돌려받을 금액';
     $('refundAmt').textContent = won(refund);
     $('bTotal').textContent = won(total) + '원';
     $('bUsedLabel').textContent = isAfter ? `이용 일수 공제 (${used}일 / ${days}일)` : '이용 일수 공제 (개시 전)';
     $('bUsed').textContent = '-' + won(usedCut) + '원';
-    $('bFeeLabel').textContent = state.reason === 'user' ? '위약금 (총액의 10%)' : '위약금 (업체 귀책 0%)';
-    $('bFee').textContent = fee ? '-' + won(fee) + '원' : '0원';
+    $('bFeeLabel').textContent = isBiz ? '배상 가산 (업체 귀책 · 총액의 +10%)' : '위약금 공제 (총액의 -10%)';
+    $('bFee').textContent = (isBiz ? '+' : '-') + won(fee) + '원';
     $('bDaily').textContent = won(daily) + '원';
 
     $('reasonUser').classList.toggle('active', state.reason === 'user');
