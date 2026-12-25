@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>로핀 · 헬스장 환불액 계산기</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --ink: #0b1528;
+    --muted: #5b6472;
+    --line: #e5e9f0;
+    --blue: #2563eb;
+    --blue-soft: #eff4ff;
+    --mint: #12b88f;
+    --warn-bg: #fff8eb;
+    --warn-ink: #8a5300;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220;
+      --surface: #131c2e;
+      --ink: #eef2f8;
+      --muted: #9aa6b8;
+      --line: #23304a;
+      --blue: #4d83ff;
+      --blue-soft: #172746;
+      --mint: #24d1a5;
+      --warn-bg: #2c2110;
+      --warn-ink: #f7c76b;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { min-height: 100vh; padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+  .brand { display: flex; align-items: center; gap: 8px; padding: 2px 2px 4px; }
+  .pin { width: 28px; height: 28px; flex: 0 0 28px; }
+  .wordmark { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+  .wordmark span { color: var(--blue); }
+  .sub { color: var(--muted); font-size: 13px; margin-left: auto; font-weight: 500; }
+
+  h1 { margin: 0; font-size: 24px; line-height: 1.3; letter-spacing: -0.03em; font-weight: 700; }
+  .lead { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .result-card {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 20px 18px;
+    gap: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .result-card { background: #18294d; border: 1px solid #2b4478; }
+  }
+  .result-label { font-size: 13px; color: rgba(255,255,255,0.75); font-weight: 500; }
+  .result-amount { font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .result-amount small { font-size: 19px; font-weight: 600; margin-left: 3px; }
+  .breakdown { border-top: 1px solid rgba(255,255,255,0.14); padding-top: 12px; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; }
+  .brow { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: rgba(255,255,255,0.88); font-variant-numeric: tabular-nums; }
+  .brow .k { color: rgba(255,255,255,0.68); }
+  .brow.hi { color: #7ff0d2; font-weight: 600; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg button {
+    min-height: 46px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 10px;
+    transition: transform .08s, border-color .15s, background .15s, color .15s;
+  }
+  .seg button:active { transform: scale(0.98); }
+  .seg button.active {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-head { display: flex; justify-content: space-between; align-items: baseline; }
+  label { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .hint { font-size: 12.5px; color: var(--muted); }
+  .input-wrap {
+    display: flex; align-items: center; gap: 8px;
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--surface);
+    min-height: 50px;
+  }
+  .input-wrap:focus-within { border-color: var(--blue); }
+  input[type="number"] {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+    color: var(--ink); font: inherit; font-size: 18px; font-weight: 700;
+    font-variant-numeric: tabular-nums; padding: 10px 0;
+  }
+  .unit { font-size: 14px; font-weight: 600; color: var(--muted); flex-shrink: 0; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .chip:active { transform: scale(0.97); }
+
+  .checks { display: flex; flex-direction: column; gap: 10px; }
+  .check-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.48; }
+  .num { color: var(--blue); font-weight: 800; font-size: 15px; width: 16px; flex: 0 0 16px; line-height: 1.35; }
+  .check-row b { font-weight: 700; }
+
+  .note {
+    background: var(--warn-bg); color: var(--warn-ink);
+    border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5;
+  }
+
+  .cta {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 52px; border-radius: 14px; background: var(--blue); color: #fff;
+    text-decoration: none; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em;
+    transition: transform .08s, opacity .15s;
+  }
+  .cta:active { transform: scale(0.985); opacity: 0.92; }
+  .cta-sub {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface);
+    color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600;
+  }
+  .foot { text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; padding-top: 2px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg class="pin" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M16 2C9.925 2 5 6.925 5 13c0 8.25 11 17 11 17s11-8.75 11-17c0-6.075-4.925-11-11-11z" fill="#0B1528"/>
+      <path d="M12.5 9.2v7.6h7" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="21.5" cy="9.8" r="2.6" fill="#18C99E"/>
+    </svg>
+    <div class="wordmark">로<span>핀</span></div>
+    <div class="sub">생활법률 계산기</div>
+  </div>
+
+  <div>
+    <h1>헬스장 환불액 계산기</h1>
+    <p class="lead">공정거래위원회 소비자분쟁해결기준(체력단련장업)으로 예상 환불액을 바로 계산해 보세요.</p>
+  </div>
+
+  <div class="result-card card" aria-live="polite">
+    <div class="result-label" id="resLabel">예상 돌려받을 금액</div>
+    <div class="result-amount"><span id="refundAmt">520,000</span><small>원</small></div>
+    <div class="breakdown">
+      <div class="brow"><span class="k">결제 금액</span><span id="bTotal">600,000원</span></div>
+      <div class="brow"><span class="k" id="bUsedLabel">이용 일수 공제 (3일 / 90일)</span><span id="bUsed">-20,000원</span></div>
+      <div class="brow"><span class="k" id="bFeeLabel">위약금 (총액의 10%)</span><span id="bFee">-60,000원</span></div>
+      <div class="brow hi"><span class="k" style="color:#b9f7e7">1일 단가</span><span id="bDaily">6,667원</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>해지 사유</label>
+      <div class="seg" role="group" aria-label="해지 사유">
+        <button type="button" id="reasonUser" class="active">내 사정으로 해지</button>
+        <button type="button" id="reasonBiz">업체 귀책(폐업 등)</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>운동 시작 여부</label>
+      <div class="seg" role="group" aria-label="운동 시작 여부">
+        <button type="button" id="stageBefore">개시 전</button>
+        <button type="button" id="stageAfter" class="active">개시 후</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="total">총 결제 금액</label>
+        <span class="hint">VAT 포함 실결제액</span>
+      </div>
+      <div class="input-wrap">
+        <input id="total" type="number" inputmode="numeric" min="0" step="10000" value="600000">
+        <span class="unit">원</span>
+      </div>
+      <div class="presets">
+        <button type="button" class="chip" data-total="300000">30만원</button>
+        <button type="button" class="chip" data-total="600000">60만원</button>
+        <button type="button" class="chip" data-total="900000">90만원</button>
+        <button type="button" class="chip" data-total="1200000">120만원</button>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="days">총 계약 일수</label>
+        <div class="input-wrap">
+          <input id="days" type="number" inputmode="numeric" min="1" step="1" value="90">
+          <span class="unit">일</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="used">이용(경과) 일수</label>
+        <div class="input-wrap">
+          <input id="used" type="number" inputmode="numeric" min="0" step="1" value="3">
+          <span class="unit">일</span>
+        </div>
+      </div>
+    </div>
+    <div class="presets">
+      <button type="button" class="chip" data-days="30">1개월(30일)</button>
+      <button type="button" class="chip" data-days="90">3개월(90일)</button>
+      <button type="button" class="chip" data-days="180">6개월(180일)</button>
+      <button type="button" class="chip" data-days="365">12개월(365일)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>환불 거부당할 때 먼저 확인할 3가지</label>
+    <div class="checks">
+      <div class="check-row"><span class="num">1</span><span><b>특가·할인 문구</b>가 있어도 계속거래는 법정 해지권이 인정될 수 있어요.</span></div>
+      <div class="check-row"><span class="num">2</span><span><b>출입 기록·계약서·영수증</b>을 해지 요청 전에 먼저 캡처해 두세요.</span></div>
+      <div class="check-row"><span class="num">3</span><span>계속 거부하면 <b>1372 소비자상담</b> 접수 후 문자·내용증명으로 해지 의사를 남기세요.</span></div>
+    </div>
+    <div class="note">
+      이 계산은 공정거래위원회 소비자분쟁해결기준의 일반적인 참고치이며, 1일 단가 산정 방식(정가 기준 vs 할인가 기준)·사은품·PT 별도 계약 여부에 따라 실제 금액과 다를 수 있습니다.
+    </div>
+  </div>
+
+  <a class="cta" href="https://lawpin.co.kr">이 금액 맞는지 로핀에서 익명으로 물어보기</a>
+  <a class="cta-sub" href="https://play.google.com/store/apps/details?id=kr.lawpin.app">Google Play에서 로핀 앱 보기</a>
+
+  <p class="foot">lawpin.co.kr · 변호사·법무사·노무사·세무사·행정사·변리사<br>서버 전송 없이 이 화면에서만 계산됩니다.</p>
+</div>
+
+<script>
+  const state = {
+    reason: localStorage.getItem('reason') || 'user',
+    stage: localStorage.getItem('stage') || 'after',
+  };
+  const $ = (id) => document.getElementById(id);
+  const totalEl = $('total'), daysEl = $('days'), usedEl = $('used');
+
+  if (localStorage.getItem('total') !== null) totalEl.value = localStorage.getItem('total');
+  if (localStorage.getItem('days') !== null) daysEl.value = localStorage.getItem('days');
+  if (localStorage.getItem('used') !== null) usedEl.value = localStorage.getItem('used');
+
+  const won = (n) => Math.max(0, Math.round(n)).toLocaleString('ko-KR');
+
+  function calc() {
+    const total = Math.max(0, Number(totalEl.value) || 0);
+    const days = Math.max(1, Number(daysEl.value) || 1);
+    const isAfter = state.stage === 'after';
+    usedEl.disabled = !isAfter;
+    usedEl.parentElement.style.opacity = isAfter ? '1' : '0.45';
+
+    const used = isAfter ? Math.min(days, Math.max(0, Number(usedEl.value) || 0)) : 0;
+    const daily = total / days;
+    const usedCut = Math.round(daily * used);
+    const fee = state.reason === 'user' ? Math.round(total * 0.1) : 0;
+    const refund = Math.max(0, total - usedCut - fee);
+
+    $('resLabel').textContent = state.reason === 'biz' ? '업체 귀책 시 예상 환불액' : '예상 돌려받을 금액';
+    $('refundAmt').textContent = won(refund);
+    $('bTotal').textContent = won(total) + '원';
+    $('bUsedLabel').textContent = isAfter ? `이용 일수 공제 (${used}일 / ${days}일)` : '이용 일수 공제 (개시 전)';
+    $('bUsed').textContent = '-' + won(usedCut) + '원';
+    $('bFeeLabel').textContent = state.reason === 'user' ? '위약금 (총액의 10%)' : '위약금 (업체 귀책 0%)';
+    $('bFee').textContent = fee ? '-' + won(fee) + '원' : '0원';
+    $('bDaily').textContent = won(daily) + '원';
+
+    $('reasonUser').classList.toggle('active', state.reason === 'user');
+    $('reasonBiz').classList.toggle('active', state.reason === 'biz');
+    $('stageBefore').classList.toggle('active', state.stage === 'before');
+    $('stageAfter').classList.toggle('active', state.stage === 'after');
+  }
+
+  $('reasonUser').addEventListener('click', () => { state.reason = 'user'; localStorage.setItem('reason', 'user'); calc(); });
+  $('reasonBiz').addEventListener('click', () => { state.reason = 'biz'; localStorage.setItem('reason', 'biz'); calc(); });
+  $('stageBefore').addEventListener('click', () => { state.stage = 'before'; localStorage.setItem('stage', 'before'); calc(); });
+  $('stageAfter').addEventListener('click', () => { state.stage = 'after'; localStorage.setItem('stage', 'after'); calc(); });
+
+  totalEl.addEventListener('input', () => { localStorage.setItem('total', totalEl.value); calc(); });
+  daysEl.addEventListener('input', () => { localStorage.setItem('days', daysEl.value); calc(); });
+  usedEl.addEventListener('input', () => { localStorage.setItem('used', usedEl.value); calc(); });
+
+  document.querySelectorAll('.chip[data-total]').forEach((b) => {
+    b.addEventListener('click', () => {
+      totalEl.value = b.dataset.total;
+      localStorage.setItem('total', totalEl.value);
+      calc();
+    });
+  });
+  document.querySelectorAll('.chip[data-days]').forEach((b) => {
+    b.addEventListener('click', () => {
+      daysEl.value = b.dataset.days;
+      localStorage.setItem('days', daysEl.value);
+      calc();
+    });
+  });
+
+  calc();
+</script>
+</body>
+</html>
