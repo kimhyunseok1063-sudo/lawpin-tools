@@ -21,6 +21,7 @@ GitHub Pages로 제공되며, 모든 계산은 브라우저 안에서만 이뤄�
 
 1. 미니앱 하나당 **영문 폴더 하나**(`gym-refund/` 등)를 만들고 그 안에 `index.html`을 넣습니다.
 2. `<title>`에는 **앱 이름**, `<meta name="description" content="...">`에는 **한 줄 설명**을 반드시 넣습니다.
+   - `<meta name="lawpin-category" content="카테고리">` — 고정 8개: `돈·환불`, `직장`, `집`, `가족`, `상속`, `교통사고`, `사기·피해`, `사업·행정` (그 외는 자동으로 `그밖의 일`로 분류)
 3. 링크 규칙:
    - 로핀(`lawpin.co.kr`)으로 가는 링크: `target="_top"`
    - 다른 외부 사이트(Google Play 등) 링크: `target="_blank" rel="noopener noreferrer"`
