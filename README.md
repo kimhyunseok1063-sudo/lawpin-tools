@@ -17,11 +17,16 @@ GitHub Pages로 제공되며, 모든 계산은 브라우저 안에서만 이뤄�
     └── index.html          # 헬스장 환불액 계산기 (공정거래위원회 소비자분쟁해결기준 체력단련장업)
 ```
 
-## 새 계산기 추가하기
+## 새 계산기(미니앱) 추가 규칙
 
-1. `gym-refund/` 처럼 계산기 이름의 폴더를 만들고 `index.html` 을 넣습니다.
-2. 루트 `index.html` 의 "지금 쓸 수 있는 계산기" 목록에 카드(`<a class="tool" href="./폴더명/">`)를 추가합니다.
-3. `main` 브랜치에 커밋 · 푸시하면 GitHub Pages에 자동 반영됩니다(보통 1분 이내).
+1. 미니앱 하나당 **영문 폴더 하나**(`gym-refund/` 등)를 만들고 그 안에 `index.html`을 넣습니다.
+2. `<title>`에는 **앱 이름**, `<meta name="description" content="...">`에는 **한 줄 설명**을 반드시 넣습니다.
+3. 링크 규칙:
+   - 로핀(`lawpin.co.kr`)으로 가는 링크: `target="_top"`
+   - 다른 외부 사이트(Google Play 등) 링크: `target="_blank" rel="noopener noreferrer"`
+4. 화면에 **계산 기준의 출처와 기준 날짜**를 함께 표시합니다.
+5. 루트 `index.html`의 "지금 쓸 수 있는 계산기" 목록에 카드(`<a class="tool" href="./폴더명/">`)를 추가합니다.
+6. `main` 브랜치에 커밋·푸시하면 GitHub Pages에 자동 반영됩니다(보통 1분 이내).
 
 ## 안내
 
